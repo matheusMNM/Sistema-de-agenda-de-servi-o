@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGENDAR</title>
+</head>
+
+<body>
+    <form action="/Agendar" method="post">
+        <label for="nome">Nome Completo</label>
+        <input type="text" name="nome" required>
+
+        <label for="data">Data de Nascimento</label>
+        <input type="date" name="data" required>
+
+        <label for="email">Email</label>
+        <input type="email" name="email" required>
+
+        <label for="telefone">Telefone</label>
+        <input type="number" name="telefone" required>
+
+        <label for="servi">Qual serviço quer solicitar</label>
+        <select name="servi" id="servi" required></select>
+        <br>
+        <label for="data_do_agandamento">que dia quer comparecer</label>
+        <select name="data_do_agandamento" id="data_do_agandamento" required></select>
+        <br>
+        <label for="horario_do_agendamento">Horario</label>
+        <select name="horario_do_agendamento" id="horario"required></select>
+        <br>
+        <button type="submit">AGENDAR</button>
+    </form>
+    <script>
+        let id_principal = null
+        fetch('/LISTAR_SERVIÇOS')
+            .then(res => res.json()).then(data => {
+                for (let i = 0; i < data.dados.length; i++) {
+                    let option = document.createElement('option');
+                    option.value = data.dados[i][0];
+                    option.innerText = data.dados[i][0];
+                    document.getElementById('servi').appendChild(option);
+                }
+            });
+        document.getElementById('servi').addEventListener('change', e => {
+            document.getElementById("data_do_agandamento").innerHTML = "";
+            fetch('/dias_disponiveis').then(res => res.json()).then(data => {
+                for (let i = 0; i < data.dados.length; i++) {
+                    let option = document.createElement('option');
+                    if(data.dados[i][0] == e.target.value){
+                        option.value = data.dados[i][1];
+                        option.innerText = data.dados[i][1];
+                        document.getElementById('data_do_agandamento').appendChild(option);
+                    }
+
+                }
+            })
+        })
+        document.getElementById('data_do_agandamento').addEventListener('change', e =>{
+            document.getElementById("horario").innerHTML = "";
+            fetch('/dias_disponiveis').then(res => res.json()).then(data => {
+                for (let i = 0; i < data.dados.length; i++) {
+                    let option = document.createElement('option');
+                   if(data.dados[i][1] == e.target.value){
+                        option.value = data.dados[i][2];
+                        option.innerText = data.dados[i][2];
+                        document.getElementById('horario').appendChild(option);
+                    }
+
+                }
+            })
+        })
+
+    </script>
+        <style>
+        body {
+            background: #fff;
+            color: #4B0082;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        nav {
+            background: #4B0082;
+            padding: 1rem;
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+        }
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            letter-spacing: 1px;
+            transition: color 0.2s;
+        }
+        nav a:hover {
+            color: #d1c4e9;
+        }
+        h1, h2, p, label {
+            margin: 1rem 0 0.5rem 0;
+            color: #4B0082;
+        }
+        form, table {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(75,0,130,0.07);
+            padding: 1.5rem;
+            margin: 2rem auto;
+            max-width: 500px;
+        }
+        input, select, button {
+            display: block;
+            width: 100%;
+            margin: 0.5rem 0 1rem 0;
+            padding: 0.7rem;
+            border: 1px solid #4B0082;
+            border-radius: 5px;
+            background: #fff;
+            color: #4B0082;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        input[type="text"], input[type="email"], input[type="date"], input[type="number"], input[type="time"], select {
+            background: #f3f0fa;
+        }
+        button {
+            background: #4B0082;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #6a1b9a;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            padding: 0.7rem;
+            text-align: left;
+            border-bottom: 1px solid #e1bee7;
+        }
+        th {
+            background: #4B0082;
+            color: #fff;
+            font-weight: 600;
+        }
+        tr:nth-child(even) td {
+            background: #f3f0fa;
+        }
+        input[type="text"][placeholder="Buscar"] {
+            max-width: 300px;
+            margin: 1rem auto;
+            display: block;
+        }
+    </style>
+</body>
+
+</html>
